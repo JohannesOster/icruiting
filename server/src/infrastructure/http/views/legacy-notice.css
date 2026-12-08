@@ -29,3 +29,18 @@
   font-size: 13px;
   color: #6b6150;
 }
+.ic-legacy__ways {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+.ic-legacy__ways li {
+  margin: 0 0 4px;
+}
+.ic-legacy code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #fdeeb5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  word-break: break-all;
+}

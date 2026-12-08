@@ -5,7 +5,7 @@ export const Banner = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: ${({theme}) => `${theme.spacing.scale200} ${theme.spacing.scale300}`};
-  align-items: center;
+  align-items: flex-start;
   margin: ${({theme}) =>
     `-${theme.spacing.scale500} -${theme.spacing.scale500} ${theme.spacing.scale500}`};
   padding: ${({theme}) => `${theme.spacing.scale300} ${theme.spacing.scale500}`};
@@ -16,9 +16,27 @@ export const Banner = styled.div`
   line-height: 1.5;
 `;
 
-export const Message = styled.p`
+export const Message = styled.div`
   flex: 1 1 320px;
-  margin: 0;
+
+  p {
+    margin: 0;
+  }
+
+  code {
+    padding: 0 4px;
+    border-radius: 4px;
+    background: #fdeeb5;
+    font-size: 13px;
+    word-break: break-all;
+  }
+`;
+
+/** The two ways to switch: a pasted snippet, or the customer's own code. */
+export const Ways = styled.ul`
+  margin: 4px 0 0;
+  padding-left: 18px;
+  list-style: disc;
 `;
 
 export const Icon = styled.span`

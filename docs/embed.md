@@ -25,8 +25,10 @@ A form loaded through `icruiting-api.herokuapp.com` comes from an old snippet or
 The server then
 
 - shows a card above the fields („Einbettungscode veraltet“, `views/legacy-notice.pug`) telling
-  whoever runs the page to re-copy the code by the deadline. Applicants see it too and can apply
-  as usual.
+  whoever runs the page to switch by the deadline, two ways: re-copy the snippet, or, for a site
+  that embeds the form with its own code (icons.at does, with the host and the `event.origin`
+  check hardcoded), replace `icruiting-api.herokuapp.com` with `api.icruiting.at` everywhere.
+  Applicants see it too and can apply as usual.
 - records on the form when it last happened and on which page (`legacy_embed_seen_at`,
   `legacy_embed_seen_on`: host and path of the `Referer`, often only the origin).
 

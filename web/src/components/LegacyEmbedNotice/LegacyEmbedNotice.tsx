@@ -1,7 +1,12 @@
 import React, {useState} from 'react';
 import Link from 'next/link';
-import {Action, Actions, Banner, Dismiss, Icon, Message} from './LegacyEmbedNotice.sc';
+import {Action, Actions, Banner, Dismiss, Icon, Message, Ways} from './LegacyEmbedNotice.sc';
 import {LegacyEmbedNoticeProps} from './types';
+
+// Customers whose site embeds the form with their own code (icons.at does) can't re-copy a
+// snippet; they replace the host by hand. Both reach the same server (docs/embed.md).
+const LEGACY_HOST = 'icruiting-api.herokuapp.com';
+const CURRENT_HOST = 'api.icruiting.at';
 
 const germanDate = (date: string) =>
   new Intl.DateTimeFormat('de-AT', {
@@ -24,9 +29,21 @@ export const LegacyEmbedNotice = ({embed, formBuilderHref, onDismiss}: LegacyEmb
     <Banner role="note">
       <Icon aria-hidden>!</Icon>
       <Message>
-        <b>Auf eurer Website läuft noch der alte Einbettungscode</b>, zuletzt gesehen am{' '}
-        {germanDate(embed.seenAt)}
-        {where}. Ersetzt ihn bis {germanDate(embed.deadline)}, sonst verschwindet das Formular dort.
+        <p>
+          <b>Auf eurer Website läuft noch der alte Einbettungscode</b>, zuletzt gesehen am{' '}
+          {germanDate(embed.seenAt)}
+          {where}. Bitte bis {germanDate(embed.deadline)} umstellen, sonst verschwindet das Formular
+          dort:
+        </p>
+        <Ways>
+          <li>
+            <b>Code aus icruiting eingefügt:</b> neuen Code kopieren und den alten damit ersetzen.
+          </li>
+          <li>
+            <b>Eigener Code:</b> überall <code>{LEGACY_HOST}</code> durch{' '}
+            <code>{CURRENT_HOST}</code> ersetzen.
+          </li>
+        </Ways>
       </Message>
       <Actions>
         <Link href={formBuilderHref} passHref legacyBehavior>

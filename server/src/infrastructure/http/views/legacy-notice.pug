@@ -1,10 +1,18 @@
 //- The form was loaded through a snippet copied before JO-48 (JO-85, docs/embed.md). Inside
 //- #ic-iframe-container, so the snippet's auto-height counts it. Applicants see it too.
+//- Two ways to switch: a pasted snippet is re-copied; a site with its own embed code (icons.at)
+//- replaces the host by hand.
 .ic-legacy(role='note')
   p.ic-legacy__title Einbettungscode veraltet
   p
-    | Wer diese Website betreut: Bitte den Code dieses Formulars bis
+    | Wer diese Website betreut: Bitte bis
     strong  #{legacyNotice.deadline}
-    |  austauschen. Den neuen gibt es in icruiting unter Stellen → Stelle → Bewerbung bearbeiten →
-    |  „iFrame kopieren“.
+    |  umstellen.
+  ul.ic-legacy__ways
+    li
+      | #[strong Code aus icruiting eingefügt:] in icruiting unter Stellen → Stelle → Bewerbung
+      | bearbeiten → „iFrame kopieren“ den neuen Code holen und den alten damit ersetzen.
+    li
+      | #[strong Eigener Code:] überall #[code icruiting-api.herokuapp.com] durch
+      | #[code api.icruiting.at] ersetzen.
   p.ic-legacy__aside Bewerber:innen: Das Formular funktioniert ganz normal.

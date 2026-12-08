@@ -7,6 +7,16 @@ import {createForm} from 'modules/forms/domain/form';
 import {httpReqHandler} from 'shared/infrastructure/http';
 import {formsMapper} from '../mappers';
 import {formFieldsMapper} from '../mappers/formFieldsMapper';
+import {
+  currentFormUrl,
+  embeddingPage,
+  formatDate,
+  isLegacyHost,
+  LEGACY_EMBED_APPLY_BUTTON,
+  LEGACY_EMBED_DEADLINE,
+  LEGACY_HOST,
+} from '../domain';
+import logger from 'shared/infrastructure/logger';
 
 export const FormsAdapter = (db: DB) => {
   const create = httpReqHandler(async (req) => {
@@ -79,6 +89,35 @@ export const FormsAdapter = (db: DB) => {
     const {formId} = req.params;
     const form = await db.forms.retrieve(null, formId);
     if (!form) throw new BaseError(404, 'Not Found');
+
+    // A snippet copied before JO-48: instead of the form, tell whoever runs the page how to switch,
+    // and note where it ran, so the dashboard can tell the customer too (JO-85, docs/embed.md).
+    if (isLegacyHost(req.headers.host)) {
+      const seenOn = embeddingPage(req.headers.referer);
+      db.legacyEmbeds
+        .record(formId, seenOn)
+        .then((previous) => {
+          // Once a day per form, so an old snippet going live doesn't go unnoticed.
+          if (previous && Date.now() - previous.getTime() < 24 * 60 * 60 * 1000) return;
+          logger.ntfy(
+            `Form ${formId} loaded through ${LEGACY_HOST} on ${seenOn ?? 'an unknown page'}`,
+            {
+              title: 'Old embed snippet in use',
+              tags: 'warning',
+            },
+          );
+        })
+        .catch((error) =>
+          logger.warning({formId, error: error?.message}, 'legacy embed not recorded'),
+        );
+      return {
+        view: 'legacy-embed',
+        body: {
+          deadline: formatDate(LEGACY_EMBED_DEADLINE),
+          applyUrl: LEGACY_EMBED_APPLY_BUTTON ? currentFormUrl(req.originalUrl) : undefined,
+        },
+      };
+    }
 
     try {
       await validateSubscription(form.tenantId);

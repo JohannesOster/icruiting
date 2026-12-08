@@ -1,4 +1,4 @@
-import {body} from 'express-validator';
+import {body, param, query} from 'express-validator';
 
 const formRules = [
   body('formId').optional({nullable: true}).isString(),
@@ -36,3 +36,6 @@ const formRules = [
 
 export const createRules = formRules;
 export const updateRules = formRules;
+
+export const legacyEmbedsListRules = [query('jobId').optional().isUUID()];
+export const legacyEmbedDismissRules = [param('formId').isUUID()];

@@ -1,10 +1,6 @@
 // import {FormFieldComponent} from 'pages/Dashboard/Jobs/FormBuilder/types';
 type FormFieldComponent = string;
-export type FormCategory =
-  | 'application'
-  | 'screening'
-  | 'assessment'
-  | 'onboarding';
+export type FormCategory = 'application' | 'screening' | 'assessment' | 'onboarding';
 export enum FormFieldIntent {
   aggregate = 'aggregate',
   countDistinct = 'count_distinct',
@@ -47,4 +43,15 @@ export type TFormRequest = {
   jobId: string;
   formFields: FormFieldBase[];
   replicaOf?: string;
+};
+
+/** A form still embedded through the old API host somewhere (JO-85). */
+export type TLegacyEmbed = {
+  formId: string;
+  /** When the old snippet last loaded the form (ISO). */
+  seenAt: string;
+  /** The embedding page, host and path, when the browser said. */
+  seenOn: string | null;
+  /** The date customers are told to replace the snippet by (YYYY-MM-DD). */
+  deadline: string;
 };

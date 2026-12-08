@@ -1,4 +1,4 @@
-import {TForm, TFormRequest} from './types';
+import {TForm, TFormRequest, TLegacyEmbed} from './types';
 import API from '../request';
 
 export const Forms = () => {
@@ -40,5 +40,13 @@ export const Forms = () => {
     return API.put(`/forms/${form.formId}`, {body: form});
   };
 
-  return {list, find, del, create, update, exportJSON};
+  const legacyEmbeds = (jobId: string): Promise<TLegacyEmbed[]> => {
+    return API.get(`/forms/legacy-embeds?jobId=${jobId}`);
+  };
+
+  const dismissLegacyEmbed = (formId: string): Promise<undefined> => {
+    return API.post(`/forms/${formId}/legacy-embed/dismiss`);
+  };
+
+  return {list, find, del, create, update, exportJSON, legacyEmbeds, dismissLegacyEmbed};
 };

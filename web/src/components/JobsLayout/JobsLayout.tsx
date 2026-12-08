@@ -1,4 +1,6 @@
 import {Box, DashboardLayout, HeadingM, HeadingS, Typography, useFetch} from 'components';
+import {LegacyEmbedNotice} from 'components/LegacyEmbedNotice';
+import {useToaster} from 'context';
 import {API} from 'services';
 import Link from 'next/link';
 import {useRouter} from 'next/router';
@@ -53,8 +55,28 @@ const JobsLayout = ({children}) => {
     API.jobs.find(jobId),
   );
 
+  // Only application forms are public, so at most one per job (JO-85).
+  const {danger} = useToaster();
+  const {data: legacyEmbeds, mutate: mutateLegacyEmbeds} = useFetch(
+    jobId ? [`GET /forms/legacy-embeds`, jobId] : null,
+    (_key, jobId) => API.forms.legacyEmbeds(jobId),
+  );
+  const legacyEmbed = legacyEmbeds?.[0];
+
   return (
     <DashboardLayout>
+      {legacyEmbed && (
+        <LegacyEmbedNotice
+          embed={legacyEmbed}
+          formBuilderHref={`/dashboard/formbuilder?formId=${legacyEmbed.formId}&jobId=${jobId}`}
+          onDismiss={() =>
+            API.forms
+              .dismissLegacyEmbed(legacyEmbed.formId)
+              .then(() => mutateLegacyEmbeds([]))
+              .catch(() => danger('Ausblenden fehlgeschlagen. Bitte erneut versuchen.'))
+          }
+        />
+      )}
       <Box display="flex" flexDirection="column" gap="12px">
         <HeadingM>{job?.jobTitle}</HeadingM>
         <TabBar>

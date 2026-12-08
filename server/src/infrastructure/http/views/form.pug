@@ -13,12 +13,17 @@ html
       include ic-onSubmit.js
     if theme
       link(href=theme, rel='stylesheet')
+    if legacyNotice
+      style
+        include legacy-notice.css
 
   body(onload='post_iframe_size();')
     if error
       p.ic-font-300 Ein Fehler ist aufgetreten #{error}
     else
       #ic-iframe-container
+        if legacyNotice
+          include legacy-notice.pug
         form.icruiting(
           method='POST',
           id=formId,

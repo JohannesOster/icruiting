@@ -7,6 +7,8 @@ import {createForm} from 'modules/forms/domain/form';
 import {httpReqHandler} from 'shared/infrastructure/http';
 import {formsMapper} from '../mappers';
 import {formFieldsMapper} from '../mappers/formFieldsMapper';
+import {embeddingPage, formatDate, isLegacyHost, LEGACY_EMBED_DEADLINE} from '../domain';
+import logger from 'shared/infrastructure/logger';
 
 export const FormsAdapter = (db: DB) => {
   const create = httpReqHandler(async (req) => {
@@ -86,12 +88,24 @@ export const FormsAdapter = (db: DB) => {
       return {view: 'form', body: {error: message}};
     }
 
+    // A snippet copied before JO-48: note where it runs, so the dashboard can tell the customer,
+    // and tell whoever runs the page right here (JO-85). The form itself works as before.
+    const legacy = isLegacyHost(req.headers.host);
+    if (legacy) {
+      db.legacyEmbeds
+        .record(formId, embeddingPage(req.headers.referer))
+        .catch((error) =>
+          logger.warning({formId, error: error?.message}, 'legacy embed not recorded'),
+        );
+    }
+
     // Relative on purpose: the form must post back to whichever host served it,
     // so the iframe origin keeps matching the embed snippet's event.origin check.
     const submitAction = req.originalUrl;
     const params = {
       formId,
       submitAction,
+      legacyNotice: legacy ? {deadline: formatDate(LEGACY_EMBED_DEADLINE)} : undefined,
       formFields: form.formFields.map((field) => formFieldsMapper.toDTO({formId}, field)),
     };
     const tenant = await db.tenants.retrieve(form.tenantId);

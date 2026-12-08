@@ -19,6 +19,22 @@ Pasted snippets never update, so old ones stay in customer pages until each cust
 unchanged. The form posts back to the URL it was loaded from (JO-46), and the server builds no
 absolute URLs.
 
+## Telling customers to replace old snippets (JO-85)
+
+A form loaded through `icruiting-api.herokuapp.com` comes from an old snippet or an old Direktlink.
+The server then
+
+- shows a card above the fields („Einbettungscode veraltet“, `views/legacy-notice.pug`) telling
+  whoever runs the page to re-copy the code by the deadline. Applicants see it too and can apply
+  as usual.
+- records on the form when it last happened and on which page (`legacy_embed_seen_at`,
+  `legacy_embed_seen_on`: host and path of the `Referer`, often only the origin).
+
+The dashboard shows a banner across that job (`GET /forms/legacy-embeds?jobId=`) until an admin
+presses „Erledigt“ (`POST /forms/:formId/legacy-embed/dismiss`); it returns once the old snippet is
+seen again. The deadline both show is `LEGACY_EMBED_DEADLINE` in
+`server/src/modules/forms/domain/legacyEmbed.ts`.
+
 ## Rules
 
 - **Never redirect `icruiting-api.herokuapp.com`.** A redirect would still load the form, but its

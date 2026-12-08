@@ -5,13 +5,20 @@
  * docs/embed.md).
  */
 export const LEGACY_HOST = 'icruiting-api.herokuapp.com';
-const OWN_HOSTS = [LEGACY_HOST, 'api.icruiting.at'];
+export const CURRENT_HOST = 'api.icruiting.at';
+const OWN_HOSTS = [LEGACY_HOST, CURRENT_HOST];
+
+/** The same form on the current host, where old Direktlinks are forwarded. */
+export const currentFormUrl = (path: string) => `https://${CURRENT_HOST}${path}`;
 
 /**
- * The date customers are told to replace the old snippet by, on the form and in the dashboard.
- * Placeholder until JO-49 decides what happens to the old host then.
+ * Old snippets get a notice instead of the form; from this date the old host answers nothing at
+ * all (JO-49). Shown on the notice; the switch itself is a separate change.
  */
 export const LEGACY_EMBED_DEADLINE = '2027-01-31';
+
+/** Whether the notice offers applicants the form on the current host (opens in a new tab). */
+export const LEGACY_EMBED_APPLY_BUTTON = true;
 
 export const isLegacyHost = (host?: string) => host?.split(':')[0].toLowerCase() === LEGACY_HOST;
 

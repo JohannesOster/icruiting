@@ -5,8 +5,11 @@ import sql from './sql';
 export type LegacyEmbed = {formId: string; seenAt: Date; seenOn: string | null};
 
 export const LegacyEmbedsRepository = ({db}: DBAccess) => {
-  const record = (formId: string, seenOn: string | null): Promise<null> => {
-    return db.none(sql.record, {form_id: formId, seen_on: seenOn});
+  /** Resolves when the old snippet was seen before this (null the first time). */
+  const record = (formId: string, seenOn: string | null): Promise<Date | null> => {
+    return db
+      .oneOrNone(sql.record, {form_id: formId, seen_on: seenOn})
+      .then((row) => row?.previous ?? null);
   };
 
   /** Seen and not dismissed since; a dismissed form comes back once it is seen again. */

@@ -5,6 +5,7 @@ import {endConnection, truncateAllTables} from 'infrastructure/db/setup';
 import fake from '../testUtils/fake';
 import dataGenerator from '../testUtils/dataGenerator';
 import {Form, LEGACY_HOST} from 'modules/forms/domain';
+import logger from 'shared/infrastructure/logger';
 
 const mockUser = fake.user();
 jest.mock('shared/infrastructure/http/middlewares/auth', () => ({
@@ -31,11 +32,13 @@ const seenOf = async (formId: string) => {
   );
 };
 
+// As an iframe loads it: browsers send Sec-Fetch-Dest: iframe (a page opened directly: document).
 const loadForm = (formId: string, host: string, referer?: string) => {
   const req = request(app)
     .get(`/forms/${formId}/html`)
     .set('Accept', 'text/html')
-    .set('Host', host);
+    .set('Host', host)
+    .set('Sec-Fetch-Dest', 'iframe');
   return (referer ? req.set('Referer', referer) : req).expect(200);
 };
 
@@ -58,12 +61,70 @@ afterAll(async () => {
 
 describe('legacy embeds (JO-85)', () => {
   describe('GET /forms/:formId/html', () => {
-    it('tells whoever runs the page to replace an old snippet, and still renders the form', async () => {
+    it('shows an old snippet the notice instead of the form', async () => {
       const {text} = await loadForm(form.id, LEGACY_HOST);
 
-      expect(text).toContain('Einbettungscode veraltet');
-      expect(text).toContain('31.01.2027');
-      expect(text).toContain(`action="/forms/${form.id}/html"`);
+      expect(text).toContain('Dieses Formular wird hier nicht mehr angezeigt');
+      expect(text).toContain('api.icruiting.at');
+      expect(text).toContain('Ab 31.01.2027 wird die alte Adresse ganz abgeschaltet.');
+      expect(text).not.toContain('<form');
+    });
+
+    it('offers applicants the same form on the current host', async () => {
+      const {text} = await loadForm(form.id, LEGACY_HOST);
+
+      expect(text).toContain(`href="https://api.icruiting.at/forms/${form.id}/html"`);
+    });
+
+    it('still reports its height, so the old snippet sizes the iframe to the notice', async () => {
+      const {text} = await loadForm(form.id, LEGACY_HOST);
+
+      expect(text).toContain('post_iframe_size');
+      expect(text).toContain('id="ic-iframe-container"');
+    });
+
+    it('forwards an old Direktlink opened as a page to the current host', async () => {
+      const {headers} = await request(app)
+        .get(`/forms/${form.id}/html`)
+        .set('Host', LEGACY_HOST)
+        .set('Sec-Fetch-Dest', 'document')
+        .expect(302);
+
+      expect(headers.location).toBe(`https://api.icruiting.at/forms/${form.id}/html`);
+    });
+
+    it('404s for an unknown form on the old host', async () => {
+      await request(app)
+        .get('/forms/00000000-0000-0000-0000-000000000000/html')
+        .set('Host', LEGACY_HOST)
+        .set('Sec-Fetch-Dest', 'iframe')
+        .expect(404);
+    });
+
+    it('pushes an alert the first time a day an old snippet loads a form', async () => {
+      const ntfy = jest.spyOn(logger, 'ntfy').mockImplementation(() => undefined);
+
+      await loadForm(form.id, LEGACY_HOST, 'https://kunde.at/karriere');
+      await seenOf(form.id);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      await loadForm(form.id, LEGACY_HOST, 'https://kunde.at/karriere');
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      expect(ntfy).toHaveBeenCalledTimes(1);
+      expect(ntfy).toHaveBeenCalledWith(
+        expect.stringContaining('kunde.at/karriere'),
+        expect.objectContaining({title: 'Old embed snippet in use'}),
+      );
+
+      await db.none(
+        "UPDATE form SET legacy_embed_seen_at = NOW() - interval '2 days' WHERE form_id=$1",
+        form.id,
+      );
+      await loadForm(form.id, LEGACY_HOST);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(ntfy).toHaveBeenCalledTimes(2);
+
+      ntfy.mockRestore();
     });
 
     it('records when and on which page the old snippet ran', async () => {
@@ -84,11 +145,12 @@ describe('legacy embeds (JO-85)', () => {
       expect(row.legacyEmbedSeenOn).toBe('kunde.at/karriere');
     });
 
-    it('shows nothing and records nothing on the current host', async () => {
+    it('serves the form and records nothing on the current host', async () => {
       const {text} = await loadForm(form.id, 'api.icruiting.at', 'https://kunde.at/karriere');
       await new Promise((resolve) => setTimeout(resolve, 100));
 
-      expect(text).not.toContain('Einbettungscode veraltet');
+      expect(text).toContain(`action="/forms/${form.id}/html"`);
+      expect(text).not.toContain('nicht mehr angezeigt');
       const row = await db.one('SELECT legacy_embed_seen_at FROM form WHERE form_id=$1', form.id);
       expect(row.legacyEmbedSeenAt).toBeNull();
     });

@@ -18,8 +18,8 @@ const germanDate = (date: string) =>
 
 /**
  * Across the top of a job whose application form a customer page still loads with a snippet
- * copied before JO-48, i.e. through icruiting-api.herokuapp.com, which is being retired (JO-85,
- * docs/embed.md). "Erledigt" hides it until the old snippet is seen again.
+ * copied before JO-48, i.e. through icruiting-api.herokuapp.com. That page now gets a notice
+ * instead of the form (JO-85, docs/embed.md). "Erledigt" hides this until it is seen again.
  */
 export const LegacyEmbedNotice = ({embed, formBuilderHref, onDismiss}: LegacyEmbedNoticeProps) => {
   const [dismissing, setDismissing] = useState(false);
@@ -30,10 +30,9 @@ export const LegacyEmbedNotice = ({embed, formBuilderHref, onDismiss}: LegacyEmb
       <Icon aria-hidden>!</Icon>
       <Message>
         <p>
-          <b>Auf eurer Website läuft noch der alte Einbettungscode</b>, zuletzt gesehen am{' '}
-          {germanDate(embed.seenAt)}
-          {where}. Bitte bis {germanDate(embed.deadline)} umstellen, sonst verschwindet das Formular
-          dort:
+          <b>Euer Bewerbungsformular wird auf eurer Website nicht mehr angezeigt.</b> Sie bindet es
+          noch über die alte Adresse ein (zuletzt gesehen am {germanDate(embed.seenAt)}
+          {where}). Bitte umstellen:
         </p>
         <Ways>
           <li>
@@ -44,6 +43,7 @@ export const LegacyEmbedNotice = ({embed, formBuilderHref, onDismiss}: LegacyEmb
             <code>{CURRENT_HOST}</code> ersetzen.
           </li>
         </Ways>
+        <p>Ab {germanDate(embed.deadline)} wird die alte Adresse ganz abgeschaltet.</p>
       </Message>
       <Actions>
         <Link href={formBuilderHref} passHref legacyBehavior>

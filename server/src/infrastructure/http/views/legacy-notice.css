@@ -1,4 +1,4 @@
-/* Self-contained on purpose: tenant themes restyle the form, not this notice. */
+/* The notice old snippets get instead of the form (legacy-embed.pug). */
 .ic-legacy {
   box-sizing: border-box;
   margin: 0 0 24px;
@@ -43,4 +43,22 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 13px;
   word-break: break-all;
+}
+.ic-legacy__apply {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f0d27a;
+}
+.ic-legacy__apply p {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.ic-legacy__button {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: #1f2430;
+  color: #fff !important;
+  font-weight: 600;
+  text-decoration: none;
 }

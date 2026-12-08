@@ -1,0 +1,37 @@
+//- Served instead of the form when a page embeds it through icruiting-api.herokuapp.com, i.e. with
+//- a snippet copied before JO-48 (JO-85, docs/embed.md). The new address serves the form as usual.
+//- Applicants see this too. It still reports its height, so the old snippet sizes the iframe to it.
+html
+  head
+    title icruiting-webform
+    meta(charset='utf-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1')
+    link(
+      rel='stylesheet',
+      type='text/css',
+      href='https://cdn.jsdelivr.net/gh/JohannesOster/icruiting-theme-kit/base-theme/index.css'
+    )
+    script
+      include ic-iframe-resize.js
+    style
+      include legacy-notice.css
+
+  body(onload='post_iframe_size();')
+    #ic-iframe-container
+      .ic-legacy(role='note')
+        p.ic-legacy__title Dieses Formular wird hier nicht mehr angezeigt
+        p
+          | Diese Website bindet das Formular noch über eine veraltete Adresse ein. Wer die Website
+          | betreut, bitte umstellen:
+        ul.ic-legacy__ways
+          li
+            | #[strong Code aus icruiting eingefügt:] in icruiting unter Stellen → Stelle → Bewerbung
+            | bearbeiten → „iFrame kopieren“ den neuen Code holen und den alten damit ersetzen.
+          li
+            | #[strong Eigener Code:] überall #[code icruiting-api.herokuapp.com] durch
+            | #[code api.icruiting.at] ersetzen.
+        p.ic-legacy__aside Ab #{deadline} wird die alte Adresse ganz abgeschaltet.
+        if applyUrl
+          .ic-legacy__apply
+            p Du möchtest dich bewerben?
+            a.ic-legacy__button(href=applyUrl, target='_blank', rel='noopener') Zum Bewerbungsformular ↗

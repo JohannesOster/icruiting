@@ -7,6 +7,7 @@ import {
   legacyEmbedDismissRules,
 } from './validation';
 import {logPublicFormRequest} from './logPublicFormRequest';
+import {forwardLegacyDirectLink} from './forwardLegacyDirectLink';
 import {validate, requireAdmin, requireAuth} from 'shared/infrastructure/http';
 import {requireSubscription} from 'shared/infrastructure/http';
 import {RouterFactory} from 'shared/infrastructure/http';
@@ -19,7 +20,12 @@ export const FormsRouter: RouterFactory = (dbAccess) => {
   const legacyEmbedsAdapter = LegacyEmbedsAdapter(db);
   const router = express.Router();
 
-  router.get('/:formId/html', logPublicFormRequest, formsAdapter.renderHTMLForm);
+  router.get(
+    '/:formId/html',
+    logPublicFormRequest,
+    forwardLegacyDirectLink,
+    formsAdapter.renderHTMLForm,
+  );
   router.post('/:formId/html', logPublicFormRequest, applicantsAdapter.create);
 
   router.use(requireAuth);

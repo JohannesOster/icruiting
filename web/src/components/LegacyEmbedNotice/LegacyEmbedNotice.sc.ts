@@ -23,6 +23,10 @@ export const Message = styled.div`
     margin: 0;
   }
 
+  ul + p {
+    margin-top: 4px;
+  }
+
   code {
     padding: 0 4px;
     border-radius: 4px;
